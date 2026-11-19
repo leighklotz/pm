@@ -1,2 +1,2 @@
 #!/bin/bash
-watch -n 60 "$(dirname "$0")/pm-plot --span=month; $(dirname "$0")/pm-stats --span=month"
+watch -n 600 "$(dirname "$0")/pm-plot --span=month; $(dirname "$0")/pm-stats --span=month"
