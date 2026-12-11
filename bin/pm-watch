@@ -1,2 +1,11 @@
 #!/bin/bash
-watch -n 600 "$(dirname "$0")/pm-plot --span=month; $(dirname "$0")/pm-stats --span=month"
+
+d="$(dirname "$0")"
+
+while true; do
+    clear
+    "$d/pm-stats" --span=month
+    "$d/pm-plot" --span=month
+    sleep 300
+done
+
