@@ -278,13 +278,35 @@ END {
     exit 1
 }
 
+function do_plot() {
+    gnuplot | awk '
+        BEGIN { RE = sprintf("%c", 27) "\\[[0-9;]*[A-Za-z]" }
+        {
+            row[NR] = $0
+            s = $0
+            gsub(RE, "", s)            # drop colour push/pop
+            gsub(/[[:space:]]/, "", s) # drop \t \f \r and spaces
+            if (s == "")
+                next                   # blank, or blank modulo colour
+            if (!first)
+                first = NR
+            last = NR
+        }
+        END {
+            if (first)
+                for (i = first; i <= last; i++)
+                    print row[i]
+        }
+    '
+}
+
 # --- Visualization ---
 SPAN_LABEL=${SPAN:-all logs}
 LOG_LABEL="$LOG_DIR/$LOG_GLOB"
 
 case "$MODE" in
     both)
-        gnuplot <<EOF
+        do_plot <<EOF
 set xdata time
 set timefmt '%Y-%m-%dT%H:%M:%S'
 set title 'Energy Usage: $SPAN_LABEL ($LOG_LABEL)'
@@ -302,7 +324,7 @@ EOF
         ;;
 
     cost)
-        gnuplot <<EOF
+        do_plot <<EOF
 set xdata time
 set timefmt '%Y-%m-%dT%H:%M:%S'
 set title 'Cumulative Cost: $SPAN_LABEL ($LOG_LABEL)'
@@ -315,7 +337,7 @@ EOF
         ;;
 
     power)
-        gnuplot <<EOF
+        do_plot <<EOF
 set xdata time
 set timefmt '%Y-%m-%dT%H:%M:%S'
 set title 'Power over Time: $SPAN_LABEL ($LOG_LABEL)'
