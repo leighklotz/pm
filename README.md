@@ -29,16 +29,14 @@ Energy Usage: month (/var/log/pm/pm.log*)
         |       $ $                            +                         -+      -+                                    |
         | $ $ $                     +                           +                          +                           |
       0 +--------------------------------------------------------------------------------------------------------------+ 60
-      09/03                       09/10                       09/17                      09/24                       10/01
+      09-03                       09-10                       09-17                      09-24                       10-01
                                                              Time
                                                Cost ($)    $   Power (*) +-----+
-                                                                                                                                    
-```
-
+                                                                                                                                     \n```
 
 ## Features
 - **Automated Logging**: Runs as a `systemd` service to capture power metrics (Power, Voltage, Current, Total Energy) every 10 seconds in CSV format.
-- **Visualization**: Generates terminal ASCII plots of average power and cumulative electricity cost using `gnuplot`. Reads the complete rotated-log history, including gzip-compressed logs, and preserves visible gaps in recorded data.
+- **Visualization**: Generates terminal ASCII plots of average power and cumulative electricity cost using `gnuplot`. Reads the complete rotated-log history, including gzip-compressed logs, and preserves visible gaps in recorded data. Plots adapt to the current terminal width and use per-series coloring so both series remain distinguishable in plain-text (dumb) terminals.
 - **Advanced Analysis**: Calculates average wattage across multiple windows: All Time, Last Hour, Last 10 Minutes, Last Day, Last Week, Month to Date (MTD), and Year to Date (YTD).
 
 ## Prerequisites
@@ -104,6 +102,11 @@ bin/pm-plot --both
 
 The default is `--both`.
 
+The plot width adapts to your terminal (falling back to 132 columns when
+unavailable), and x-axis tick labels are chosen per span so they stay
+readable in narrow terminals: `hour` and `day` spans use `%H:%M`, `week`
+uses `%a %H:%M`, and `month`/`ytd` use `%m-%d` (e.g. `11-26`).
+
 Power samples are averaged into display bins. Cumulative cost is calculated
 from the smart plug's cumulative `energy_kwh` meter rather than from the
 display bins, so changing plot resolution does not change the calculated cost.
@@ -132,4 +135,3 @@ bin/pm-stats [/path/to/your/logfile]
 - `bin/pm-plot`: Bash/gnuplot terminal plotter that reads plain and gzip-compressed rotated logs, plots binned power, and calculates cumulative cost from the plug's energy meter.
 - `bin/pm-watch`: A wrapper that uses `watch` to refresh the plot automatically.
 - `bin/pm-stats`: Python engine for calculating statistical averages across various time windows with visual bar trends.
-```
