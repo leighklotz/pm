@@ -5,7 +5,7 @@ d="$(dirname "$0")"
 while true; do
     clear
     "$d/pm-stats" --span=month
-    "$d/pm-plot" --span=month
+    "$d/pm-plot" --span=day
     sleep 300
 done
 
